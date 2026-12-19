@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"fraud-detector/intern/domain"
+	"uuid"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -20,7 +21,7 @@ func NewRepository(pool *pgxpool.Pool) *repository {
 func (r *repository) CreateTransaction(ctx context.Context, t domain.Transaction) (int64, error) {
 	tx, err := r.pool.BeginTx(ctx, pgx.TxOptions{})
 	if err != nil {
-		return 0, fmt.Errorf("create tx: err", err)
+		return 0, fmt.Errorf("create tx: ", err)
 	}
 	defer tx.Rollback(ctx)
 
@@ -40,14 +41,14 @@ func (r *repository) CreateTransaction(ctx context.Context, t domain.Transaction
 		t.Currency,
 		t.Country,
 		t.Status).Scan(&id); err != nil {
-		return 0, err
+		return 0, fmt.Errorf("%w:%w", domain.ErrStorage, err)
 	}
 	OutboxQuery := `
-	insert into outbox (transaction_id)
-	values ($1)
+	insert into outbox (transaction_id, event_id)
+	values ($1, $2)
 	`
-	if _, err := tx.Exec(ctx, OutboxQuery, id); err != nil {
-		return 0, fmt.Errorf("create event: err", err)
+	if _, err := tx.Exec(ctx, OutboxQuery, id, uuid.New()); err != nil {
+		return 0, fmt.Errorf("%w:%w", domain.ErrStorage, err)
 	}
 	tx.Commit(ctx)
 	return id, nil
