@@ -44,7 +44,7 @@ create table alerts (
     comment text,
     created_at timestamptz not null default now(),
     updated_at timestamptz,
-)
+);
 
 create table outbox (
     id bigserial primary key, 
