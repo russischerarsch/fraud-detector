@@ -45,3 +45,11 @@ create table alerts (
     created_at timestamptz not null default now(),
     updated_at timestamptz,
 )
+
+create table outbox (
+    id bigserial primary key, 
+    transaction_id bigint not null references transactions(id),
+    status text not null default 'pending' check (status in ('pending','published','failed')),
+    created_at timestamptz not null default now(),
+    published_at timestamptz,
+)
