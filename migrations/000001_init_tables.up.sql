@@ -45,5 +45,3 @@ create table alerts (
     created_at timestamptz not null default now(),
     updated_at timestamptz,
 )
-
-create index event_id_index on processed_events(event_id)
