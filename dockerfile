@@ -2,12 +2,14 @@ FROM golang:1.26 AS builder
 
 WORKDIR /app
 
+COPY go.mod go.sum ./
+RUN go mod download
+
 COPY . .
-COPY go.mod go.sum /app
 
-RUN CGO_ENABLED=0 go build -o /app/server
+RUN CGO_ENABLED=0 go build -o server
 
-FROM alpine:latest
+FROM alpine:latest 
 
 WORKDIR /app
 
@@ -15,5 +17,3 @@ COPY --from=builder /app/server .
 COPY --from=builder /app/migrations ./migrations
 
 CMD ["./server"]
-
-
