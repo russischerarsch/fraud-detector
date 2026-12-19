@@ -47,9 +47,12 @@ create table alerts (
 );
 
 create table outbox (
-    id bigserial primary key, 
+    id bigserial primary key,
+    event_id uuid not null unique,
     transaction_id bigint not null references transactions(id),
     status text not null default 'pending' check (status in ('pending','published','failed')),
     created_at timestamptz not null default now(),
     published_at timestamptz,
-)
+);
+
+create index outbox_status_index on outbox(status);
